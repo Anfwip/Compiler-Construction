@@ -1,0 +1,619 @@
+//==================================================================
+// Start of File: CC_Lab1.l
+//==================================================================
+
+gedit filename.l
+
+%{
+	#include<stdio.h>
+%}
+%%
+one|ONE		printf("1");
+two|TWO		printf("2");
+three|THREE	printf("3");
+four|FOUR 	printf("4");
+five|FIVE 	printf("5");
+six|SIX 	printf("6");
+seven|SEVEN 	printf("7");
+eight|EIGHT 	printf("8");
+nine|NINE 	printf("9");
+ten|TEN 	printf("10");
+%%
+int main()
+{
+	yylex();
+return 0;
+}
+
+//==================================================================
+// End of File: CC_Lab1.l
+//------------------------------------------------------------------
+// Start of File: CC_Lab2.l
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include<stdio.h>
+	int comments = 0, keywords = 0, identifiers = 0, words = 0, lines = 0, spaces = 0;
+%}
+
+%%
+"/*"[^*]*"*/"	{comments++;}
+"//".*		{comments++;}
+[\t]+		{spaces += yyleng;}
+\n 		{lines++;}
+
+"int"|"char"|"float"|"double"|"if"|"else"|"while"|"for"|"return" 	{keywords++;}
+[a-zA-Z_][a-zA-Z0-9_]* {identifiers++;}
+([a-zA-Z])*								{words++;}
+.									{/*ignore other characters*/}
+%%
+
+int main()
+{
+	yylex();
+	printf("Comments	: %d\n", comments);
+	printf("Keywords	: %d\n", keywords);
+	printf("Identifiers	: %d\n", identifiers);
+printf("Words		: %d\n", words);
+	printf("Lines		: %d\n", lines);
+	printf("Spaces		: %d\n", spaces);
+	return 0;
+}
+
+//==================================================================
+// End of File: CC_Lab2.l
+//------------------------------------------------------------------
+// Start of File: CC_Lab3.l
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include<stdio.h>
+	int count = 0;
+%}
+
+%% 
+[Aa][a-zA-Z]* {count++; }
+[a-zA-Z]+					{/*Ignore other words*/}
+.|\n						{/*Ignore other characters*/}
+%%
+
+int main()
+{
+	yylex();
+printf("Number of words starting with 'A' or 'a': %d\n", count);
+	return 0;
+}
+int yywrap()
+{
+	return 1; 
+}
+
+//==================================================================
+// End of File: CC_Lab3.l
+//------------------------------------------------------------------
+// Start of File: CC_Lab4.l
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include<stdio.h>
+	
+	char convert_case(char c)
+	{
+		if (c >= 'a' && c<= 'z')
+		{
+			return c - 'a' + 'A';
+}
+		else if(c >= 'A' && c<= 'Z')
+		{
+			return c - 'A' + 'a';
+		}
+		return c;
+	}
+%}
+
+%% 
+
+[a-zA-Z]	{ putchar(convert_case(yytext[0])); }
+.			{ putchar(yytext[0]);
+}
+
+%%
+
+int main()
+{
+	yylex();
+	return 0;
+}
+int yywrap()
+{
+	return 1; 
+}
+
+//==================================================================
+// End of File: CC_Lab4.l
+//------------------------------------------------------------------
+// Start of File: CC_Lab5.l
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include<stdio.h>
+	#include<string.h>
+	
+	void decimal_to_hex(int num) {
+		char hex[100];
+		int i = 0, remainder;
+		if(num==0) {
+			printf("0x0\n");
+			return;
+		}
+		
+		while(num!=0) {
+			remainder=num %16;
+if(remainder < 10) 
+				hex[i++] = remainder + '0';
+			else 
+				hex[i++] = remainder - 10 +'A';
+			num = num / 16;
+}
+	
+		printf("0x");
+		for(int j=i-1; j>=0; j--)
+			printf("%c", hex[j]);
+		printf("\n");
+	}
+	
+	int string_to_int(char *str) {
+		int result = 0;
+for(int i=0; str[i] != '\0'; i++)
+			result = result * 10 + (str[i] - '0');
+		return result;
+	}
+%}
+
+%%
+
+[0-9]+	{
+			int num = string_to_int(yytext);
+decimal_to_hex(num);
+		}
+		
+.|\n	{	
+			ECHO;	
+		}
+
+%%
+
+int main() {
+	yylex();
+	return 0;
+}
+
+int yywrap() {
+	return 1;
+}
+
+//==================================================================
+// End of File: CC_Lab5.l
+//------------------------------------------------------------------
+// Start of File: CC_Lab6.l
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include<stdio.h>
+	int line_number = 0;
+%}
+
+%%
+^.*com$ {
+line_number++;
+printf("Line %d ends with 'com': %s", line_number, yytext);
+}
+^.+$ {line_number++;}
+\n	{/*ignore newlines*/}
+%%
+
+int main() {
+	yylex();
+	return 0;
+}
+int yywrap(){
+	return 1;
+}
+
+//==================================================================
+// End of File: CC_Lab6.l
+//------------------------------------------------------------------
+// Start of File: CC_Lab7.y
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include<stdio.h>
+	#include<stdlib.h>
+	
+	void yyerror(char *s);
+	int yylex(void);
+%}
+
+%token NUMBER
+
+%%
+
+program:
+		program expr '\n'	{ printf("Result: %d\n", $2); }
+		|	/* Empty */
+		;
+expr:
+		NUMBER				{ $$ = $1; }
+		| expr expr'+'		{$$ = $1 + $2; }
+		| expr expr'-'		{$$ = $1 - $2; }
+		|
+expr expr'*'		{$$ = $1 * $2; }
+		| expr expr'/'		{$$ = $1 / $2; }
+		;
+		
+%%
+
+void yyerror(char *s) 
+{
+	fprintf(stderr, "Error: %s\n",s);
+}
+
+int main(void)
+{
+	yyparse();
+	return 0;
+}
+
+//==================================================================
+// End of File: CC_Lab7.y
+//------------------------------------------------------------------
+// Start of File: CC_Lab7.l
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include <stdio.h>
+	#include "y.tab.h"
+%}
+
+%%
+
+[0-9]+	{ yylval = atoi(yytext); return NUMBER; }
+[-+*/]+	{ return yytext[0];
+}
+[\t]	;/* Skip whitespace */
+\n		{ return '\n'; }
+.		{ printf("%s", yytext); }
+
+%%
+
+int yywrap(void)
+{
+	return 1;
+}
+
+//==================================================================
+// End of File: CC_Lab7.l
+//------------------------------------------------------------------
+// Start of File: CC_Lab8.y
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include<stdio.h>
+	#include<stdlib.h>
+	
+	void yyerror(char *s);
+	int yylex(void);
+%}
+
+%token NUMBER
+
+%left '+''-'
+%left '*''/'
+
+%%
+
+program:
+	program expr '\n' { printf("Result: %d\n", $2); }
+	|
+program '\n'
+	| program error '\n' { yyerror; }
+	|
+	;
+	
+expr:
+	NUMBER			{ $$ = $1; }
+	| '('expr')'	{ $$ = $2; }
+	|
+expr'+'expr	{ $$ = $1 + $3; }
+	| expr'-'expr	{ $$ = $1 - $3; }
+	| expr'*'expr	{ $$ = $1 * $3;
+}
+	| expr'/'expr	{ 
+		if($3 == 0) {
+			yyerror("Division by zero");
+			$$ = 0;
+		}
+		else {
+			$$ = $1 / $3;
+		}
+	}
+	;
+%%
+
+void yyerror(char *s) 
+{
+	fprintf(stderr, "Error: %s\n",s);
+}
+
+int main(void)
+{
+	yyparse();
+	return 0;
+}
+
+//==================================================================
+// End of File: CC_Lab8.y
+//------------------------------------------------------------------
+// Start of File: CC_Lab8.l
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include <stdio.h>
+	#include "y.tab.h"
+%}
+
+%%
+
+[0-9]+	{ yylval = atoi(yytext); return NUMBER; }
+[-+*/()]+	{ return yytext[0];
+}
+[\t]	;/* Skip whitespace */
+\n		{ return '\n'; }
+.		{ printf("%s", yytext); }
+
+%%
+
+int yywrap(void)
+{
+	return 1;
+}
+
+//==================================================================
+// End of File: CC_Lab8.l
+//------------------------------------------------------------------
+// Start of File: CC_Lab9.y
+//==================================================================
+
+%{
+	// Name: Tarun Kumar Singh, PRN: 22070521014
+	#include <stdio.h>
+	#include <stdlib.h>
+
+	void yyerror(const char *s);
+	int yylex(void);
+%}
+
+%token FOR LPARSEN RPARSEN LBRACE RBRACE SEMICOLON ASSIGN LESS INCREMENT IDENTIFIER NUMBER 
+
+%%
+
+program:
+	for_loop
+	;
+for_loop:
+	FOR LPARSEN initialization SEMICOLON condition SEMICOLON update RPARSEN LBRACE body RBRACE
+	{
+		printf("Valid FOR loop structure\n");
+	}
+	;
+
+initialization:
+	IDENTIFIER ASSIGN NUMBER
+	;
+condition:
+	IDENTIFIER LESS NUMBER
+	;
+
+update:
+	IDENTIFIER INCREMENT
+	;
+
+body:
+	/* Empty body for simplicity */
+	;
+
+%%
+
+void yyerror(const char *s)
+{
+	fprintf(stderr, "Error: %s\n", s);
+}
+
+int main(void)
+{
+	printf("Enter your input:\n");
+	yyparse();
+	return 0;
+}
+
+//==================================================================
+// End of File: CC_Lab9.y
+//------------------------------------------------------------------
+// Start of File: CC_Lab9.l
+//==================================================================
+
+%{
+	// Name: Tarun Kumar Singh, PRN: 22070521014
+	#include <stdio.h>
+	#include "y.tab.h"
+%}
+
+%%
+
+"for"       { return FOR;
+}
+"("         { return LPARSEN; }
+")"         { return RPARSEN;
+}
+"{"         { return LBRACE;
+}
+"}"         { return RBRACE; }
+";"         { return SEMICOLON;
+}
+"="         { return ASSIGN;
+}
+"<"         { return LESS;
+}
+"++"        { return INCREMENT; }
+
+[a-zA-Z_][a-zA-Z0-9_]* { return IDENTIFIER;
+}
+[0-9]+                  { return NUMBER;
+}
+[ \t\n\r]+              ; // Skip whitespace
+
+.
+{ printf("Invalid character: %s\n", yytext); }
+
+%%
+
+int yywrap(void)
+{
+    return 1;
+}
+
+//==================================================================
+// End of File: CC_Lab9.l
+//------------------------------------------------------------------
+// Start of File: CC_Lab10.y
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include <stdio.h>
+    #include <stdlib.h>
+    #include <string.h>
+
+    void yyerror(char *s);
+int yylex(void);
+    int yyparse(void);
+    int temp = 0;
+
+    char* newTemp() {
+        char* t = malloc(10);
+sprintf(t, "t%d", temp++);
+        return t;
+    }
+
+    void yyerror(char *s) {
+        fprintf(stderr, "Syntax Error: %s\n", s);
+}
+
+    int main(void) {
+        printf("Three-Address Code:)\n");
+printf("Enter expression (press Ctrl+D when done):\n");
+        yyparse();
+        return 0;
+    }
+%}
+
+%union {
+    int num;
+    char *code;
+}
+
+%token <num> NUMBER
+%type <code> expr
+
+%left '+' '-'
+%left '*' '/'
+
+%%
+
+program:
+    expr { printf("Final result stored in: %s\n", $1);
+}
+    ;
+
+expr:
+    NUMBER {
+        char *t = newTemp();
+printf("%s = %d\n", t, $1);
+        $$ = t;
+    }
+    |
+expr '+' expr {
+        char *t = newTemp();
+printf("%s = %s + %s\n", t, $1, $3);
+        free($1);
+        free($3);
+        $$ = t;
+    }
+    |
+expr '-' expr {
+        char *t = newTemp();
+printf("%s = %s - %s\n", t, $1, $3);
+        free($1);
+        free($3);
+        $$ = t;
+    }
+    |
+expr '*' expr {
+        char *t = newTemp();
+printf("%s = %s * %s\n", t, $1, $3);
+        free($1);
+        free($3);
+        $$ = t;
+    }
+    |
+expr '/' expr {
+        char *t = newTemp();
+printf("%s = %s / %s\n", t, $1, $3);
+        free($1);
+        free($3);
+        $$ = t;
+    }
+    |
+'(' expr ')' {
+        $$ = $2;
+    }
+    ;
+%%
+
+//==================================================================
+// End of File: CC_Lab10.y
+//------------------------------------------------------------------
+// Start of File: CC_Lab10.l
+//==================================================================
+
+%{
+	//Name: Tarun Kumar Singh,	PRN: 22070521014
+	#include <stdio.h>
+	#include "tarun_cclab10.tab.h"
+%}
+
+%%
+[0-9]+          { yylval.num = atoi(yytext);
+return NUMBER; }
+[-+*/()]        { return yytext[0];
+}
+[ \t\n]         {}
+.               { printf("Invalid character: %s\n", yytext); }
+%%
+
+int yywrap(void){
+	return 1;
+}
+
+//==================================================================
+// End of File: CC_Lab10.l
+//==================================================================
