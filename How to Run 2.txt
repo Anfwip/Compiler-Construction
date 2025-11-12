@@ -1,0 +1,122 @@
+Here are the step-by-step instructions using the `gedit` text editor and your terminal.
+
+This guide will use **Lab 8 (Infix Calculator)** for the main example, as it involves two files.
+
+### Prerequisites
+
+First, make sure you have the compiler tools installed. Open your terminal and run this command:
+
+```bash
+sudo apt-get install flex bison build-essential
+```
+
+-----
+
+### Step 1: Code and Save with `gedit`
+
+`gedit` is a graphical text editor. When you run the command, it will open a new window.
+
+1.  **Open your terminal.**
+
+2.  **Create the Yacc file:**
+
+    ```bash
+    gedit CC_Lab8.y &
+    ```
+
+      * A new `gedit` window will open. The `&` lets you continue using your terminal while `gedit` is open.
+      * Copy your `CC_Lab8.y` code and paste it into this new window.
+      * Save the file by clicking the "Save" button or pressing `Ctrl+S`.
+      * You can now close this `gedit` window.
+
+3.  **Create the Lex file:**
+
+    ```bash
+    gedit CC_Lab8.l &
+    ```
+
+      * Another `gedit` window will open.
+      * Copy your `CC_Lab8.l` code and paste it into this window.
+      * Save and close the file.
+
+You now have both files (`CC_Lab8.y` and `CC_Lab8.l`) saved in your directory.
+
+-----
+
+### Step 2: Compile in the Terminal
+
+Now, go back to your terminal to run the compilation commands.
+
+1.  **Run Bison (Yacc):** This command creates the parser C code and a header file.
+
+    ```bash
+    bison -d CC_Lab8.y
+    ```
+
+      * This creates `CC_Lab8.tab.c` and `CC_Lab8.tab.h`.
+
+2.  **Run Flex (Lex):** This command creates the lexer C code.
+
+    ```bash
+    flex CC_Lab8.l
+    ```
+
+      * This creates `lex.yy.c`.
+
+3.  **Run GCC (C Compiler):** This command links all the C files into a single, executable program.
+
+    ```bash
+    gcc CC_Lab8.tab.c lex.yy.c -o calculator
+    ```
+
+      * This creates the final program named `calculator`.
+
+-----
+
+### Step 3: Run Your Program
+
+You can now run your compiled program from the terminal.
+
+1.  **Execute the program:**
+    ```bash
+    ./calculator
+    ```
+2.  **Test it:** Type an expression and press `Enter`.
+    ```
+    10 + 2 * 6
+    Result: 22
+    ```
+3.  **Exit:** Press `Ctrl+D` to quit.
+
+-----
+
+### How to Run a Lex-Only File (e.g., Lab 4)
+
+The process for a single `.l` file is simpler.
+
+1.  **Edit:**
+
+    ```bash
+    gedit CC_Lab4.l &
+    ```
+
+      * Copy, paste, and save your code in the `gedit` window.
+
+2.  **Compile:**
+
+    ```bash
+    flex CC_Lab4.l
+    gcc lex.yy.c -o case_inverter -lfl
+    ```
+
+      * The `-lfl` is important; it links the Flex library, which is needed for some Lex-only programs.
+
+3.  **Run:**
+
+    ```bash
+    ./case_inverter
+    ```
+
+      * Type some text: `Hello World`
+      * Press `Enter`, and it will output: `hELLO wORLD`
+      * Press `Ctrl+D` to exit.

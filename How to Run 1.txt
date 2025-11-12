@@ -1,0 +1,45 @@
+Here are the step-by-step instructions specifically for **Lab 4 (Case Inverter)**, using `gedit` and the terminal.
+
+This is a Lex-only program, so the process is simpler and does not involve `bison`.
+
+### Step 1: Code and Save the File with `gedit`
+
+1.  Open your terminal.
+2.  Type the following command to open `gedit` and create your file. The `&` lets you keep using the terminal.
+    ```bash
+    gedit CC_Lab4.l &
+    ```
+3.  A `gedit` window will open. [cite\_start]Copy and paste the complete code for `CC_Lab4.l` into this window[cite: 56, 57, 58].
+4.  Click the "Save" button or press `Ctrl+S` to save the file.
+5.  You can now close the `gedit` window.
+
+### Step 2: Compile the Program in the Terminal
+
+1.  **Run Flex (Lex):** Go back to your terminal and run this command to turn your `.l` file into a C-code file (`lex.yy.c`).
+    ```bash
+    flex CC_Lab4.l
+    ```
+2.  **Run GCC (C Compiler):** Now, compile the generated C file into a final, executable program.
+    ```bash
+    gcc lex.yy.c -o case_inverter
+    ```
+      * `gcc` is the C compiler.
+      * `lex.yy.c` is the C file that `flex` just created.
+      * `-o case_inverter` tells the compiler to name the final program `case_inverter`.
+      * [cite\_start]**Note:** We don't need `-lfl` here because your `CC_Lab4.l` file already includes its own `main()` and `yywrap()` functions[cite: 58].
+
+### Step 3: Run Your `case_inverter` Program
+
+1.  **Execute:** Run the program from your terminal:
+
+    ```bash
+    ./case_inverter
+    ```
+
+2.  **Test:** The terminal will just show a blinking cursor, waiting for you to type.
+
+      * Type a sentence, for example: `Hello World 123!`
+      * Press the `Enter` key.
+      * **Output:** The program will immediately print the case-inverted version: `hELLO wORLD 123!`
+
+3.  **Exit:** The program will keep running and converting any new text you type. To stop and exit the program, press `Ctrl+D` (which sends the "End of File" signal).
